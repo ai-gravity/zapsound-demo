@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ZapSound" />
+  <meta name="theme-color" content="#F6F4EF" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
+  <link rel="stylesheet" href="./styles.css" />
+  <title>ZapSound — Custom Charging Audio</title>
+</head>
+<body>
+  <div class="stage-wrap" onclick="closeLangDropdown()">
+
+    <!-- MOBILE APP SHELL -->
+    <div class="device-shell">
+      <div class="notch-bar" id="notch-bar">
+        <span style="width:6px;height:6px;border-radius:50%;background:#34d399;display:inline-block;"></span>
+        <span id="notch-text">ZapSound Active</span>
+      </div>
+
+      <div class="toast-banner" id="toast-banner"></div>
+
+      <!-- Header with Brand + Theme Toggle + Country Flag Dropdown -->
+      <header class="topbar">
+        <div class="brand-lockup">
+          <div class="brand-mark">
+            <svg class="ico" viewBox="0 0 24 24" style="width:20px;height:20px;fill:currentColor;stroke:none;">
+              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-name">ZapSound</div>
+            <div class="brand-sub" id="t-app-sub"></div>
+          </div>
+        </div>
+
+        <div class="topbar-controls">
+          <button class="icon-chip" onclick="toggleTheme()" id="btn-theme" aria-label="Theme">
+            <span id="theme-svg-wrap" style="display:inline-flex;"></span>
+          </button>
+
+          <!-- Country Flag Dropdown Trigger -->
+          <div style="position:relative;" onclick="event.stopPropagation()">
+            <button class="icon-chip" onclick="toggleLangDropdown()" id="btn-lang-trigger">
+              <span id="active-lang-flag">🇹🇭</span>
+              <span id="active-lang-code">TH</span>
+              <svg class="ico" viewBox="0 0 24 24" style="width:14px;height:14px;">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div class="lang-dropdown-menu hidden" id="lang-dropdown-menu"></div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Scrollable Viewport -->
+      <main class="scroll-body">
+
+        <!-- 10-Play Free Trial Meter -->
+        <div class="trial-bar" onclick="onTrialBannerClick()">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+            <div style="display:flex;align-items:center;gap:7px;min-width:0;">
+              <span id="trial-icon-wrap" style="color:var(--mint);display:inline-flex;"></span>
+              <span style="font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="t-trial-title"></span>
+            </div>
+            <span id="t-trial-badge" style="font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--accent-soft);color:var(--accent);flex-shrink:0;"></span>
+          </div>
+          <div style="font-size:11px;color:var(--text-secondary);margin-top:3px;" id="t-trial-hint"></div>
+          <div class="trial-pips" id="trial-pips"></div>
+        </div>
+
+        <!-- TAB 0: SOUNDS & TRIGGERS -->
+        <section id="view-sounds">
+          <!-- Primary Hero: WHEN PLUGGED IN -->
+          <div class="hero-plug-card">
+            <div class="hero-top-split">
+              <img src="./images/hero_core.png" alt="ZapSound Core" class="hero-art-thumb" id="hero-core-img" onerror="this.style.display='none'" />
+              <div style="flex:1;min-width:0;">
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;">
+                  <span class="active-sound-pill" id="t-active-target-pill"></span>
+                  <button class="icon-chip" style="height:27px;padding:0 9px;font-size:11px;" onclick="toggleShuffle()" id="btn-shuffle"></button>
+                </div>
+                <div style="font-size:16px;font-weight:800;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" id="hero-active-sound-name"></div>
+                <div style="font-size:11.5px;color:var(--text-secondary);margin-top:2px;" id="t-hero-tap-hint"></div>
+              </div>
+            </div>
+
+            <button class="tactile-push-btn" onclick="simulateTrigger('plug')">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M12 2v5"/><path d="M8 7h8v4a4 4 0 0 1-8 0V7z"/><path d="M12 15v7"/></svg>
+              <span id="t-btn-test-plug"></span>
+            </button>
+          </div>
+
+          <!-- Secondary Collapsible Accordion: Extra Battery Events (Unplug / 100% / 50% / 20%) -->
+          <div class="extra-triggers-card">
+            <button class="extra-triggers-header" onclick="toggleExtraDrawer()">
+              <span style="display:inline-flex;align-items:center;gap:8px;">
+                <svg class="ico" viewBox="0 0 24 24" style="color:var(--text-secondary);"><rect x="2" y="7" width="18" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><line x1="6" y1="11" x2="6" y2="13"/><line x1="10" y1="11" x2="10" y2="13"/></svg>
+                <span id="t-extra-header"></span>
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--text-secondary);">
+                <span id="extra-active-summary"></span>
+                <svg class="ico" id="extra-chevron" viewBox="0 0 24 24" style="width:15px;height:15px;transition:transform 0.2s;"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </button>
+
+            <div id="extra-drawer-body" class="hidden"></div>
+          </div>
+
+          <!-- Category Filter Tabs (36 Sounds + My Clips) -->
+          <div class="cat-bar" id="cat-bar"></div>
+
+          <!-- Sound Tracks List -->
+          <div class="sound-list" id="sound-list"></div>
+        </section>
+
+        <!-- TAB 1: 15-SECOND VOICE & VIDEO STUDIO -->
+        <section id="view-studio" class="hidden">
+          <div class="studio-card">
+            <span class="active-sound-pill" id="t-studio-badge"></span>
+            <div style="font-size:16px;font-weight:800;margin-top:8px;" id="t-studio-title"></div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:3px;" id="t-studio-sub"></div>
+
+            <button class="rec-trigger" id="btn-rec" onclick="toggleMicRecording()" aria-label="Record">
+              <svg class="ico" id="rec-svg" viewBox="0 0 24 24" style="width:28px;height:28px;">
+                <rect x="9" y="2" width="6" height="12" rx="3"></rect>
+                <path d="M5 10a7 7 0 0 0 14 0"></path>
+                <line x1="12" y1="17" x2="12" y2="22"></line>
+              </svg>
+            </button>
+
+            <div style="font-size:12.5px;font-weight:700;" id="t-rec-status"></div>
+            <canvas id="mic-wave-canvas" width="340" height="44" style="width:100%;height:44px;margin-top:10px;border-radius:12px;background:var(--bg-inset);"></canvas>
+          </div>
+
+          <!-- Import Video or Audio File -->
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+            <label class="hero-plug-card" style="margin:0;cursor:pointer;padding:14px;">
+              <input type="file" accept="video/*" class="hidden" onchange="onMediaFilePicked(event, 'video')" />
+              <div class="track-disc disc-prank" style="margin-bottom:10px;">
+                <svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+              </div>
+              <div style="font-size:13px;font-weight:800;" id="t-imp-video-title"></div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;" id="t-imp-video-sub"></div>
+            </label>
+
+            <label class="hero-plug-card" style="margin:0;cursor:pointer;padding:14px;">
+              <input type="file" accept="audio/*,.mp3,.m4a,.wav" class="hidden" onchange="onMediaFilePicked(event, 'audio')" />
+              <div class="track-disc disc-scifi" style="margin-bottom:10px;">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+              </div>
+              <div style="font-size:13px;font-weight:800;" id="t-imp-audio-title"></div>
+              <div style="font-size:11px;color:var(--text-secondary);margin-top:2px;" id="t-imp-audio-sub"></div>
+            </label>
+          </div>
+
+          <!-- 15-Second Interactive Waveform Trimmer -->
+          <div id="trimmer-panel" class="hero-plug-card hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span style="font-size:13px;font-weight:800;display:inline-flex;align-items:center;gap:6px;">
+                <svg class="ico" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><line x1="20" y1="4" x2="8.12" y2="15.88"/><line x1="14.47" y1="14.48" x2="20" y2="20"/></svg>
+                <span id="t-trim-heading"></span>
+              </span>
+              <span id="trim-range-label" style="font-size:11.5px;font-family:monospace;font-weight:700;color:var(--accent);">0.0s – 5.0s</span>
+            </div>
+
+            <canvas id="trim-wave-canvas" width="340" height="68" style="width:100%;height:68px;margin:10px 0;border-radius:12px;background:var(--bg-inset);"></canvas>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11.5px;color:var(--text-secondary);">
+              <label>
+                <span id="t-trim-start-lbl"></span>: <b id="val-trim-start">0.0</b>s
+                <input type="range" id="rng-start" min="0" max="30" step="0.1" value="0" oninput="onTrimSliderInput()" style="width:100%;accent-color:var(--accent);" />
+              </label>
+              <label>
+                <span id="t-trim-dur-lbl"></span>: <b id="val-trim-dur">5.0</b>s
+                <input type="range" id="rng-dur" min="0.5" max="15.0" step="0.1" value="5.0" oninput="onTrimSliderInput()" style="width:100%;accent-color:var(--accent);" />
+              </label>
+            </div>
+
+            <input type="text" id="inp-clip-name" style="width:100%;margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--border-strong);background:var(--bg-app);color:var(--text-primary);font-size:13px;" />
+
+            <div style="display:grid;grid-template-columns:1fr 1.2fr;gap:8px;margin-top:10px;">
+              <button class="secondary-btn" onclick="previewTrimSlice()">
+                <svg class="ico" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                <span id="t-btn-preview-trim"></span>
+              </button>
+              <button class="tactile-push-btn" style="margin-top:0;padding:11px 14px;font-size:13px;" onclick="saveTrimSlice()">
+                <span id="t-btn-save-trim"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Saved Custom Clips -->
+          <div style="font-size:13px;font-weight:800;margin:12px 2px 8px;" id="t-my-clips-header"></div>
+          <div id="my-clips-list" class="sound-list"></div>
+        </section>
+
+        <!-- TAB 2: DEDICATED STEP-BY-STEP VISUAL SETUP GUIDE (ZERO CONFUSION!) -->
+        <section id="view-guide" class="hidden">
+          <div class="hero-plug-card" style="margin-bottom:14px;">
+            <div style="font-size:16px;font-weight:800;" id="t-guide-title"></div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.45;" id="t-guide-desc"></div>
+
+            <!-- Platform Switcher: iPhone vs Android -->
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;background:var(--bg-inset);padding:4px;border-radius:13px;">
+              <button id="plat-ios" class="secondary-btn" style="border:none;padding:8px;" onclick="setGuidePlatform('ios')">iPhone (iOS)</button>
+              <button id="plat-android" class="secondary-btn" style="border:none;padding:8px;background:transparent;" onclick="setGuidePlatform('android')">Android</button>
+            </div>
+          </div>
+
+          <div id="guide-steps-container"></div>
+        </section>
+
+        <!-- TAB 3: SMART SAFETY SETTINGS & $1.99 LIFETIME UNLOCK -->
+        <section id="view-settings" class="hidden">
+          <div style="font-size:13px;font-weight:800;margin:2px 2px 8px;" id="t-safety-heading"></div>
+
+          <div class="setting-card">
+            <div style="display:flex;gap:11px;align-items:center;">
+              <div class="track-disc disc-scifi" style="width:36px;height:36px;">
+                <svg class="ico" viewBox="0 0 24 24"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/></svg>
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:700;" id="t-safe-bt-title"></div>
+                <div style="font-size:11px;color:var(--text-secondary);" id="t-safe-bt-sub"></div>
+              </div>
+            </div>
+            <input type="checkbox" class="toggle-switch" id="sw-bt" checked onchange="onSafetyChanged()" />
+          </div>
+
+          <div class="setting-card">
+            <div style="display:flex;gap:11px;align-items:center;">
+              <div class="track-disc disc-arcade" style="width:36px;height:36px;">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:700;" id="t-safe-quiet-title"></div>
+                <div style="font-size:11px;color:var(--text-secondary);" id="t-safe-quiet-sub"></div>
+              </div>
+            </div>
+            <input type="checkbox" class="toggle-switch" id="sw-quiet" onchange="onSafetyChanged()" />
+          </div>
+
+          <div class="setting-card">
+            <div style="display:flex;gap:11px;align-items:center;">
+              <div class="track-disc disc-gag" style="width:36px;height:36px;">
+                <svg class="ico" viewBox="0 0 24 24"><path d="M13.73 21a2 2 0 0 1-3.46 0"/><path d="M18.63 13A17.89 17.89 0 0 1 18 8"/><path d="M6.26 6.26A5.86 5.86 0 0 0 6 8c0 7-3 9-3 9h14"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+              </div>
+              <div>
+                <div style="font-size:13px;font-weight:700;" id="t-safe-silent-title"></div>
+                <div style="font-size:11px;color:var(--text-secondary);" id="t-safe-silent-sub"></div>
+              </div>
+            </div>
+            <input type="checkbox" class="toggle-switch" id="sw-silent" onchange="onSafetyChanged()" />
+          </div>
+
+          <!-- Lifetime $1.99 Pro Card -->
+          <div class="hero-plug-card" style="margin-top:16px;padding:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <span class="active-sound-pill" id="t-pro-pill"></span>
+              <span style="font-size:22px;font-weight:900;color:var(--accent);">$1.99</span>
+            </div>
+            <div style="font-size:16px;font-weight:800;margin-top:8px;" id="t-pro-title"></div>
+            <div style="font-size:12px;color:var(--text-secondary);margin-top:4px;line-height:1.45;" id="t-pro-desc"></div>
+
+            <div style="margin-top:12px;display:flex;flex-direction:column;gap:7px;font-size:12px;" id="pro-perks-list"></div>
+
+            <button class="tactile-push-btn" id="btn-unlock-pro" onclick="unlockProNow()"></button>
+            <button class="secondary-btn" style="width:100%;margin-top:8px;" onclick="onRestoreClicked()" id="t-btn-restore"></button>
+          </div>
+        </section>
+
+      </main>
+
+      <!-- Bottom Navigation Bar (4 Clean Vector SVG Tabs) -->
+      <nav class="tabbar">
+        <button class="tab-btn active" id="tab-0" onclick="goTab(0)">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span id="t-nav-0"></span>
+        </button>
+        <button class="tab-btn" id="tab-1" onclick="goTab(1)">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0"/><line x1="12" y1="17" x2="12" y2="22"/></svg>
+          <span id="t-nav-1"></span>
+        </button>
+        <button class="tab-btn" id="tab-2" onclick="goTab(2)">
+          <svg class="ico" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+          <span id="t-nav-2"></span>
+        </button>
+        <button class="tab-btn" id="tab-3" onclick="goTab(3)">
+          <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span id="t-nav-3"></span>
+        </button>
+      </nav>
+
+      <!-- Bottom-Sheet Paywall when 10 Free Plays are Exhausted -->
+      <div class="sheet-overlay" id="paywall-sheet" onclick="closePaywallSheet()">
+        <div class="sheet-box" onclick="event.stopPropagation()">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="active-sound-pill" id="t-modal-tag"></span>
+            <button class="icon-chip" style="height:28px;padding:0 9px;" onclick="closePaywallSheet()">✕</button>
+          </div>
+          <div style="font-size:19px;font-weight:900;margin-top:10px;" id="t-modal-title"></div>
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-top:5px;line-height:1.45;" id="t-modal-sub"></div>
+
+          <div style="margin:14px 0;padding:13px 15px;border-radius:16px;background:var(--bg-inset);display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;">ZapSound Lifetime Unlock</div>
+              <div style="font-size:11px;color:var(--text-secondary);" id="t-modal-plan-sub"></div>
+            </div>
+            <div style="font-size:22px;font-weight:900;color:var(--accent);">$1.99</div>
+          </div>
+
+          <button class="tactile-push-btn" style="margin-top:0;" onclick="unlockProNow()" id="t-modal-buy-btn"></button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- DESKTOP UX SIMULATOR DOCK (100% localized too!) -->
+    <aside class="tester-dock" onclick="event.stopPropagation()">
+      <div class="tester-tag" id="t-dock-badge"></div>
+      <div style="font-size:15px;font-weight:800;line-height:1.3;" id="t-dock-title"></div>
+      <div style="font-size:12px;color:var(--text-secondary);line-height:1.45;" id="t-dock-desc"></div>
+
+      <button class="tactile-push-btn" style="margin-top:2px;" onclick="simulateTrigger('plug')" id="t-dock-plug"></button>
+      <button class="secondary-btn" onclick="simulateTrigger('full100')" id="t-dock-full"></button>
+      <button class="secondary-btn" onclick="simulateTrigger('low20')" id="t-dock-low"></button>
+      <button class="secondary-btn" onclick="jumpQuotaToLast()" id="t-dock-jump"></button>
+      <button class="secondary-btn" onclick="resetDemoState()" id="t-dock-reset"></button>
+    </aside>
+
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
